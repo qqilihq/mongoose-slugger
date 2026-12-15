@@ -611,6 +611,71 @@ describe('slugger', () => {
         expect(savedDocument.slug).toEqual('bob-2');
       });
     });
+
+    describe('within a transaction', () => {
+      let TestModel: mongoose.Model<any>;
+
+      beforeAll(async () => {
+        const schema = new mongoose.Schema({
+          firstname: String,
+          slug: String
+        });
+
+        schema.index({ slug: 1 }, { name: 'slug', unique: true });
+
+        schema.plugin(sluggerPlugin, {
+          slugPath: 'slug',
+          generateFrom: 'firstname',
+          index: 'slug'
+        });
+
+        TestModel = mongoose.model(`TestModel_tx_${Date.now()}`, schema);
+        await TestModel.init();
+      });
+
+      it('generates slug when there is no conflict', async () => {
+        const session = await mongoose.startSession();
+        try {
+          await session.withTransaction(() => new TestModel({ firstname: 'Bob' }).save({ session }));
+        } finally {
+          await session.endSession();
+        }
+        expect((await TestModel.findOne({ firstname: 'Bob' }))?.slug).toEqual('bob');
+      });
+
+      it('throws `SluggerError` instead of retrying on conflict', async () => {
+        await TestModel.create({ firstname: 'Bob' });
+        const session = await mongoose.startSession();
+        let runs = 0;
+        try {
+          // before this fix, the retry hit the aborted transaction and `withTransaction` kept re-running the callback for 120 seconds
+          await expect(
+            session.withTransaction(() => {
+              runs++;
+              return new TestModel({ firstname: 'Bob' }).save({ session });
+            })
+          ).rejects.toThrow(SluggerError);
+        } finally {
+          await session.endSession();
+        }
+        expect(runs).toEqual(1);
+        expect(await TestModel.countDocuments()).toEqual(1);
+      });
+
+      it('throws `SluggerError` when the session is attached to the document', async () => {
+        await TestModel.create({ firstname: 'Bob' });
+        const session = await mongoose.startSession();
+        session.startTransaction();
+        try {
+          const doc = new TestModel({ firstname: 'Bob' });
+          doc.$session(session);
+          await expect(doc.save()).rejects.toThrow(SluggerError);
+        } finally {
+          await session.abortTransaction();
+          await session.endSession();
+        }
+      });
+    });
   });
 
   describe('utilities', () => {

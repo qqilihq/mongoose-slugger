@@ -32,6 +32,8 @@ There exist several similar Mongoose plugins already, however, none of them fit 
 
 2. In the very worst case, this will perform a very high amount of attempts to insert. This is by design, as we assume that potential conflicts are relatively rare and, if they happen, can be circumvented by an acceptable amount of retries.
 
+3. Slug conflicts cannot be retried inside a **transaction**: MongoDB aborts the transaction on the duplicate key error. In this case, a `SluggerError` is thrown. Retrying the transaction would hit the same conflict, so save the document outside of the transaction or give it an explicit slug.
+
 ## Installation
 
 ```shell

@@ -61,6 +61,16 @@ export async function saveSlugWithRetries<D>(
         ) {
           const slugPath = sluggerOptions.slugPath ?? defaultSlugPath;
           const attemptedSlug = document.get(slugPath) as string;
+
+          // MongoDB aborts a transaction on any write error, so a retry could only fail
+          const session = saveOptions?.session ?? document.$session();
+          if (session?.inTransaction()) {
+            throw new slugger.SluggerError(
+              `Slug '${attemptedSlug}' is already taken. Slugs cannot be retried inside a transaction, as MongoDB aborts the transaction on the duplicate key error.`,
+              { cause: e }
+            );
+          }
+
           const attemptCount = slugAttachment.slugAttempts.filter(slug => slug === attemptedSlug).length;
 
           if (attemptCount >= 3) {
