@@ -1,4 +1,4 @@
-import { MongoMemoryServer } from 'mongodb-memory-server-global';
+import { MongoMemoryReplSet } from 'mongodb-memory-server-global';
 import type { TestProject } from 'vitest/node';
 
 declare module 'vitest' {
@@ -7,11 +7,13 @@ declare module 'vitest' {
   }
 }
 
-let mongod: MongoMemoryServer;
+let mongod: MongoMemoryReplSet;
 
 export async function setup(project: TestProject) {
-  mongod = await MongoMemoryServer.create({
-    instance: {
+  // a (single node) replica set, as transactions are not available on a standalone server
+  mongod = await MongoMemoryReplSet.create({
+    replSet: {
+      count: 1,
       storageEngine: 'wiredTiger'
     }
   });

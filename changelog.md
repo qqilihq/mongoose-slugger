@@ -22,6 +22,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   instead. This never blocked an install — npm validates only `node` and `npm`
   — so consumers are unaffected.
 
+### Fixed
+
+- Throw a `SluggerError` on a slug conflict inside a transaction, instead of retrying in the transaction which MongoDB has already aborted. Before, the retry failed with `NoSuchTransaction`, which made `withTransaction` re-run its callback for up to 120 seconds.
+
 ## [7.0.0] - 2026-09-05
 
 ### Changed
