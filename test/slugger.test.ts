@@ -687,35 +687,58 @@ describe('slugger', () => {
         }
       });
 
-      it('throws `SluggerError` when the session comes from `transactionAsyncLocalStorage`', async () => {
-        await TestModel.create({ firstname: 'Bob' });
-        mongoose.set('transactionAsyncLocalStorage', true);
-        let runs = 0;
-        try {
+      describe('with `transactionAsyncLocalStorage`', () => {
+        // an instance of its own, so the option does not change the `mongoose` which the other tests share
+        const alsMongoose = new mongoose.Mongoose({ transactionAsyncLocalStorage: true });
+        let AlsModel: mongoose.Model<any>;
+
+        beforeAll(async () => {
+          await alsMongoose.connect(process.env.MONGO_URL as string, { dbName: 'slugger_als' });
+
+          const schema = new alsMongoose.Schema({
+            firstname: String,
+            slug: String
+          });
+
+          schema.index({ slug: 1 }, { name: 'slug', unique: true });
+
+          schema.plugin(sluggerPlugin, {
+            slugPath: 'slug',
+            generateFrom: 'firstname',
+            index: 'slug'
+          });
+
+          AlsModel = alsMongoose.model('AlsModel', schema);
+          await AlsModel.init();
+        });
+
+        beforeEach(() => AlsModel.deleteMany({}));
+
+        afterAll(async () => {
+          await alsMongoose.connection.dropDatabase();
+          await alsMongoose.disconnect();
+        });
+
+        it('throws `SluggerError` when the session comes from `transactionAsyncLocalStorage`', async () => {
+          await AlsModel.create({ firstname: 'Bob' });
+          let runs = 0;
           await expect(
-            mongoose.connection.transaction(async () => {
+            alsMongoose.connection.transaction(async () => {
               runs++;
-              await new TestModel({ firstname: 'Bob' }).save();
+              await new AlsModel({ firstname: 'Bob' }).save();
             })
           ).rejects.toThrow(SluggerError);
-        } finally {
-          mongoose.set('transactionAsyncLocalStorage', false);
-        }
-        expect(runs).toEqual(1);
-        expect(await TestModel.countDocuments()).toEqual(1);
-      });
+          expect(runs).toEqual(1);
+          expect(await AlsModel.countDocuments()).toEqual(1);
+        });
 
-      it('retries when `session: null` opts out of `transactionAsyncLocalStorage`', async () => {
-        await TestModel.create({ firstname: 'Bob' });
-        mongoose.set('transactionAsyncLocalStorage', true);
-        try {
-          await mongoose.connection.transaction(async () => {
-            await new TestModel({ firstname: 'Bob' }).save({ session: null });
+        it('retries when `session: null` opts out of `transactionAsyncLocalStorage`', async () => {
+          await AlsModel.create({ firstname: 'Bob' });
+          await alsMongoose.connection.transaction(async () => {
+            await new AlsModel({ firstname: 'Bob' }).save({ session: null });
           });
-        } finally {
-          mongoose.set('transactionAsyncLocalStorage', false);
-        }
-        expect((await TestModel.find().sort({ _id: 1 })).map(doc => doc.slug)).toEqual(['bob', 'bob-2']);
+          expect((await AlsModel.find().sort({ _id: 1 })).map(doc => doc.slug)).toEqual(['bob', 'bob-2']);
+        });
       });
     });
   });
