@@ -662,6 +662,17 @@ describe('slugger', () => {
         expect(await TestModel.countDocuments()).toEqual(1);
       });
 
+      it('retries when the session has no transaction', async () => {
+        await TestModel.create({ firstname: 'Bob' });
+        const session = await mongoose.startSession();
+        try {
+          await new TestModel({ firstname: 'Bob' }).save({ session });
+        } finally {
+          await session.endSession();
+        }
+        expect((await TestModel.find().sort({ _id: 1 })).map(doc => doc.slug)).toEqual(['bob', 'bob-2']);
+      });
+
       it('throws `SluggerError` when the session is attached to the document', async () => {
         await TestModel.create({ firstname: 'Bob' });
         const session = await mongoose.startSession();
@@ -674,6 +685,37 @@ describe('slugger', () => {
           await session.abortTransaction();
           await session.endSession();
         }
+      });
+
+      it('throws `SluggerError` when the session comes from `transactionAsyncLocalStorage`', async () => {
+        await TestModel.create({ firstname: 'Bob' });
+        mongoose.set('transactionAsyncLocalStorage', true);
+        let runs = 0;
+        try {
+          await expect(
+            mongoose.connection.transaction(async () => {
+              runs++;
+              await new TestModel({ firstname: 'Bob' }).save();
+            })
+          ).rejects.toThrow(SluggerError);
+        } finally {
+          mongoose.set('transactionAsyncLocalStorage', false);
+        }
+        expect(runs).toEqual(1);
+        expect(await TestModel.countDocuments()).toEqual(1);
+      });
+
+      it('retries when `session: null` opts out of `transactionAsyncLocalStorage`', async () => {
+        await TestModel.create({ firstname: 'Bob' });
+        mongoose.set('transactionAsyncLocalStorage', true);
+        try {
+          await mongoose.connection.transaction(async () => {
+            await new TestModel({ firstname: 'Bob' }).save({ session: null });
+          });
+        } finally {
+          mongoose.set('transactionAsyncLocalStorage', false);
+        }
+        expect((await TestModel.find().sort({ _id: 1 })).map(doc => doc.slug)).toEqual(['bob', 'bob-2']);
       });
     });
   });

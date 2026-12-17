@@ -63,7 +63,12 @@ export async function saveSlugWithRetries<D>(
           const attemptedSlug = document.get(slugPath) as string;
 
           // MongoDB aborts a transaction on any write error, so a retry could only fail
-          const session = saveOptions?.session ?? document.$session();
+          // `save()` already copied an explicit `session` option into `$session()`, and one passed as `null` opts out of AsyncLocalStorage
+          const session =
+            document.$session() ??
+            (saveOptions && Object.hasOwn(saveOptions, 'session')
+              ? null
+              : (document.db.base as any).transactionAsyncLocalStorage?.getStore()?.session);
           if (session?.inTransaction()) {
             throw new slugger.SluggerError(
               `Slug '${attemptedSlug}' is already taken. Slugs cannot be retried inside a transaction, as MongoDB aborts the transaction on the duplicate key error.`,
