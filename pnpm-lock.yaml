@@ -22,8 +22,8 @@ importers:
         specifier: ^10.0.1
         version: 10.0.1(eslint@10.9.1(jiti@2.7.0)(supports-color@7.2.0))
       '@qqilihq/changelog-keeper':
-        specifier: 0.1.0-beta.1
-        version: 0.1.0-beta.1
+        specifier: ^1.0.0
+        version: 1.0.0
       '@types/node':
         specifier: ^22
         version: 22.20.1
@@ -499,8 +499,8 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@qqilihq/changelog-keeper@0.1.0-beta.1':
-    resolution: {integrity: sha512-B4492v+r2ko6q/R7ykBJbiQtERrei6fKfWfkNWE4f1U+KHl03u8GU3sFBa/hW7QWxyD4gIEd5wmpisKeWZdttw==}
+  '@qqilihq/changelog-keeper@1.0.0':
+    resolution: {integrity: sha512-V67gHd86HClLIn6qSoQyFaekdLzzdicyvBo1/0gv3UAiytPQmUqq+kiDFdNw3UEYDUn/Qo1PcfOfmdCsr9W1Mw==}
     engines: {node: '>=22.12'}
     hasBin: true
 
@@ -2087,7 +2087,7 @@ snapshots:
   '@commitlint/is-ignored@20.5.0':
     dependencies:
       '@commitlint/types': 20.5.0
-      semver: 7.8.5
+      semver: 7.8.6
 
   '@commitlint/lint@20.5.3':
     dependencies:
@@ -2161,7 +2161,7 @@ snapshots:
     dependencies:
       '@simple-libs/child-process-utils': 1.0.2
       '@simple-libs/stream-utils': 1.2.0
-      semver: 7.8.5
+      semver: 7.8.6
     optionalDependencies:
       conventional-commits-parser: 6.4.0
 
@@ -2373,7 +2373,7 @@ snapshots:
   '@oxc-resolver/binding-win32-x64-msvc@11.24.2':
     optional: true
 
-  '@qqilihq/changelog-keeper@0.1.0-beta.1':
+  '@qqilihq/changelog-keeper@1.0.0':
     dependencies:
       marked: 18.2.0
       semver: 7.8.6
@@ -2531,7 +2531,7 @@ snapshots:
       '@typescript-eslint/visitor-keys': 8.69.0
       debug: 4.4.3(supports-color@7.2.0)
       minimatch: 10.2.6
-      semver: 7.8.5
+      semver: 7.8.6
       tinyglobby: 0.2.17
       ts-api-utils: 2.5.0(typescript@6.0.3)
       typescript: 6.0.3
@@ -2800,7 +2800,7 @@ snapshots:
   eslint-compat-utils@0.5.1(eslint@10.9.1(jiti@2.7.0)(supports-color@7.2.0)):
     dependencies:
       eslint: 10.9.1(jiti@2.7.0)(supports-color@7.2.0)
-      semver: 7.8.5
+      semver: 7.8.6
 
   eslint-config-prettier@10.1.8(eslint@10.9.1(jiti@2.7.0)(supports-color@7.2.0)):
     dependencies:
@@ -3187,7 +3187,7 @@ snapshots:
 
   make-dir@4.0.0:
     dependencies:
-      semver: 7.8.5
+      semver: 7.8.6
 
   marked@18.2.0: {}
 
