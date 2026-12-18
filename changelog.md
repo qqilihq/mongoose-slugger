@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [8.0.0] - 2026-12-18
+
 ### Changed
 
 - **Breaking:** Declare an `exports` map, so only the package entry point and `package.json`
@@ -115,7 +117,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [1.0.0] - 2018-04-21
 
-[unreleased]: https://github.com/qqilihq/mongoose-slugger/compare/v7.0.0...HEAD
+[unreleased]: https://github.com/qqilihq/mongoose-slugger/compare/v8.0.0...HEAD
+[8.0.0]: https://github.com/qqilihq/mongoose-slugger/compare/v7.0.0...v8.0.0
 [7.0.0]: https://github.com/qqilihq/mongoose-slugger/compare/v6.1.1...v7.0.0
 [6.1.1]: https://github.com/qqilihq/mongoose-slugger/compare/v6.1.0...v6.1.1
 [6.1.0]: https://github.com/qqilihq/mongoose-slugger/compare/v6.0.0...v6.1.0
